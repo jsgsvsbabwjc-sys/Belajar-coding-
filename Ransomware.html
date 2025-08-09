@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Simulasi Ransomware (Aman & Edukatif)</title>
+<style>
+  :root{
+    --bg:#0b0b0f; --panel:#121217; --accent:#e63946; --muted:#9aa0a6;
+    --glass: rgba(255,255,255,0.03);
+  }
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  body{margin:0;background:linear-gradient(180deg,#020203 0%, #0b0b0f 60%);color:#e6e6e6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:920px;max-width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,0.6);display:grid;grid-template-columns:1fr 420px;gap:18px;border:1px solid rgba(255,255,255,0.03)}
+  h1{margin:0 0 8px;font-size:20px;letter-spacing:0.6px}
+  p.lead{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .note{background:linear-gradient(90deg,#071020,#0b1218);padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);min-height:240px}
+  .note pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.45;color:#ffdede;white-space:pre-wrap}
+  .controls{display:flex;gap:8px;margin-top:12px}
+  button{background:#111218;color:#fff;border:1px solid rgba(255,255,255,0.04);padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+  button.primary{background:var(--accent);border-color:rgba(0,0,0,0.2)}
+  .side{padding:14px;background:var(--glass);border-radius:10px;border:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:12px}
+  .status{font-size:13px;color:var(--muted)}
+  .fake-file-list{background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;max-height:180px;overflow:auto;font-family:ui-monospace; font-size:13px}
+  .file{display:flex;justify-content:space-between;padding:6px 8px;border-radius:6px;margin-bottom:6px;background:linear-gradient(90deg, rgba(255,255,255,0.01), transparent)}
+  .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+  .bar{height:100%;width:0%;background:linear-gradient(90deg,#ff7b7b,#ff3b3b)}
+  .badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:999px;font-weight:700}
+  footer{grid-column:1/-1;color:var(--muted);font-size:13px;margin-top:8px}
+  .warning{background:#2b0b0b;color:#ffdede;padding:10px;border-radius:8px;font-size:13px}
+  @media(max-width:880px){.card{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="title">
+    <div>
+      <h1 id="title">Simulasi Ransomware — Demonstrasi Aman</h1>
+      <p class="lead">Halaman ini hanya menampilkan antarmuka (UI) dan animasi untuk tujuan edukasi. <strong>Tidak</strong> melakukan enkripsi file nyata atau akses sistem.</p>
+
+      <div class="note" aria-live="polite">
+        <pre id="ransomText">
+// !!! PENTING !!!
+Semua file Anda telah "dienkripsi" oleh <RANSIM v1.0>.
+Untuk mendapatkan kembali akses, ikuti instruksi di panel kanan.
+Ini hanya simulasi — tidak ada file yang terpengaruh.
+        </pre>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <div class="warning" style="flex:1">
+          Catatan edukasi: praktik ransomware asli ilegal dan merusak. Gunakan simulasi ini untuk pelatihan kesadaran, bukan untuk disalahgunakan.
+        </div>
+        <div style="min-width:200px;display:flex;align-items:center;gap:8px">
+          <button id="startBtn" class="primary">Mulai Simulasi</button>
+          <button id="resetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side" aria-label="Panel kontrol edukasi">
+      <div>
+        <div class="status" id="status">Status: Menunggu aksi</div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">File yang 'terpengaruh'</div>
+          <div class="badge" id="percentBadge">0%</div>
+        </div>
+        <div class="fake-file-list" id="fileList" aria-hidden="false">
+          <!-- file items inserted by JS -->
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">Durasi simulasi</label>
+        <select id="speed" style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit">
+          <option value="fast">Cepat (~6s)</option>
+          <option value="normal" selected>Normal (~15s)</option>
+          <option value="slow">Lambat (~30s)</option>
+        </select>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:auto">
+        <button id="decryptBtn">Simulasikan Dekripsi</button>
+        <button id="explainBtn">Penjelasan</button>
+      </div>
+    </aside>
+
+    <footer>
+      Pelatihan aman — Simulasi ini tidak mengakses disk. Butuh materi presentasi atau modul pelatihan? Saya bantu buat slide / handout.
+    </footer>
+  </div>
+
+<script>
+(function(){
+  const fileListEl = document.getElementById('fileList');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const statusEl = document.getElementById('status');
+  const percentBadge = document.getElementById('percentBadge');
+  const decryptBtn = document.getElementById('decryptBtn');
+  const explainBtn = document.getElementById('explainBtn');
+  const ransomText = document.getElementById('ransomText');
+  const speedSel = document.getElementById('speed');
+
+  // Generate fake filenames (purely cosmetic)
+  const sampleFiles = [];
+  for(let i=1;i<=18;i++){
+    const ext = ['docx','xlsx','jpg','png','pdf','pptx'][Math.floor(Math.random()*6)];
+    sampleFiles.push(`Dokumen_${i}.${ext}`);
+  }
+
+  function renderFiles(progressIdx){
+    fileListEl.innerHTML = '';
+    sampleFiles.forEach((name, idx) => {
+      const item = document.createElement('div');
+      item.className = 'file';
+      const left = document.createElement('div');
+      left.textContent = name;
+      const right = document.createElement('div');
+      right.style.width='55%';
+      right.innerHTML = `<div class="progress" aria-hidden="true"><div class="bar" style="width:${Math.max(0, Math.min(100, ((idx<=progressIdx)?100:0)))}%"></div></div>`;
+      item.appendChild(left);
+      item.appendChild(right);
+      fileListEl.appendChild(item);
+    });
+  }
+
+  let simInterval = null;
+  let progress = 0;
+
+  function updatePercent(){
+    const pct = Math.round((progress / sampleFiles.length) * 100);
+    percentBadge.textContent = `${pct}%`;
+  }
+
+  function startSimulation(){
+    if(simInterval) return;
+    progress = 0;
+    statusEl.textContent = 'Status: Mensimulasikan enkripsi...';
+    ransomText.textContent = `// !!! PENTING !!!\nSemua file Anda telah "dienkripsi" oleh <RANSIM v1.0>.\nIni hanya simulasi edukasi — tidak ada file yang terpengaruh.\n\nUntuk demonstrasi, lihat panel kanan untuk progres.`;
+    renderFiles(-1);
+    updatePercent();
+
+    // speed selection
+    const mode = speedSel.value;
+    let totalDuration = mode==='fast'?6000: mode==='slow'?30000:15000;
+    const stepMs = totalDuration / sampleFiles.length;
+
+    let idx = 0;
+    simInterval = setInterval(()=>{
+      // cosmetic progress per file
+      renderFiles(idx);
+      progress = idx + 1;
+      updatePercent();
+      if(idx >= sampleFiles.length-1){
+        clearInterval(simInterval);
+        simInterval=null;
+        statusEl.textContent = 'Status: Simulasi selesai — semua file tampil sebagai "terpengaruh".';
+        ransomText.textContent += `\n\n[SIMULASI SELESAI]\nCatatan: ini hanya UI. Gunakan simulasi ini untuk menjelaskan langkah mitigasi dan pemulihan.`;
+      }
+      idx++;
+    }, Math.max(80, stepMs));
+  }
+
+  function resetSimulation(){
+    if(simInterval) clearInterval(simInterval);
+    simInterval = null;
+    progress = 0;
+    renderFiles(-1);
+    updatePercent();
+    statusEl.textContent = 'Status: Menunggu aksi';
+    ransomText.textContent = `// !!! PENTING !!!\nSemua file Anda telah "dienkripsi" oleh <RANSIM v1.0>.\nUntuk mendapatkan kembali akses, ikuti instruksi di panel kanan.\nIni hanya simulasi — tidak ada file yang terpengaruh.`;
+  }
+
+  function decryptSimulation(){
+    if(simInterval) return alert('Jalankan simulasi enkripsi terlebih dahulu.');
+    statusEl.textContent = 'Status: Mensimulasikan dekripsi...';
+    ransomText.textContent += `\n\n[DEKRIPSI DIMULAI]\nProses ini hanya simulasi untuk menampilkan pemulihan.`;
+    // animate "bars" backwards
+    let idx = sampleFiles.length-1;
+    const step = 250;
+    const inv = setInterval(()=>{
+      renderFiles(idx-1);
+      percentBadge.textContent = `${Math.round(((idx-1)/sampleFiles.length)*100)}%`;
+      idx--;
+      if(idx<=0){
+        clearInterval(inv);
+        statusEl.textContent = 'Status: Simulasi dekripsi selesai — file "pulih".';
+        ransomText.textContent += `\n\n[DEKRIPSI SELESAI] Semua file tampil kembali (simulasi).`;
+        percentBadge.textContent = '0%';
+      }
+    }, step);
+  }
+
+  function showExplanation(){
+    alert('Penjelasan singkat:\\n- Ransomware nyata mengenkripsi file dan menuntut tebusan.\\n- Simulasi ini TIDAK melakukan akses file.\\n- Untuk mitigasi: cadangkan data, patch sistem, gunakan endpoint protection, dan latih pegawai.');
+  }
+
+  // init
+  renderFiles(-1);
+  percentBadge.textContent = '0%';
+
+  startBtn.addEventListener('click', startSimulation);
+  resetBtn.addEventListener('click', resetSimulation);
+  decryptBtn.addEventListener('click', decryptSimulation);
+  explainBtn.addEventListener('click', showExplanation);
+})();
+</script>
+</body>
+</html>
